@@ -235,9 +235,11 @@ def twovone_deltas(
 ) -> tuple[dict[tuple[int, Position], float], float]:
     """Return ({(user_id, position): delta}, penalty_delta) for a 2v1 match.
 
-    The pair (team 1) gets standard K-weighted deltas.  The solo player's
-    delta is split evenly across attacker and defender so their total change
-    is comparable to one regular doubles player.
+    The solo player occupies both positions, so both of their ratings move by
+    the standard K-weighted delta — mirroring the two pair members one-for-one.
+    That keeps the match zero-sum (as doubles and singles are) at the cost of
+    the solo's overall swing being twice a single pair member's, which is the
+    price of playing two positions at once.
 
     ``penalty_delta`` should be *added* to the org's stored penalty.
     """
@@ -248,8 +250,8 @@ def twovone_deltas(
     deltas: dict[tuple[int, Position], float] = {
         (t1a.user_id, "attacker"): k_for_games(t1a.games_attacker) * diff,
         (t1d.user_id, "defender"): k_for_games(t1d.games_defender) * diff,
-        (solo.user_id, "attacker"): -k_for_games(solo.games_attacker) * diff / 2.0,
-        (solo.user_id, "defender"): -k_for_games(solo.games_defender) * diff / 2.0,
+        (solo.user_id, "attacker"): -k_for_games(solo.games_attacker) * diff,
+        (solo.user_id, "defender"): -k_for_games(solo.games_defender) * diff,
     }
     penalty_delta = K_PENALTY * diff
     return deltas, penalty_delta

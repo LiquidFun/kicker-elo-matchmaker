@@ -251,13 +251,21 @@ def test_twovone_penalty_decreases_when_solo_wins():
     assert penalty_delta < 0
 
 
-def test_twovone_solo_total_delta_comparable_to_pair_individual():
+def test_twovone_is_zero_sum():
+    lineup = TwoVsOneLineup(pr(1), pr(2), pr(3), penalty=0.0)
+    for t1, t2 in [(5, 3), (5, 0), (0, 5), (2, 5)]:
+        deltas, _ = twovone_deltas(lineup, t1, t2)
+        assert sum(deltas.values()) == pytest.approx(0.0)
+
+
+def test_twovone_solo_total_delta_is_twice_a_pair_member():
+    # The solo covers both positions, so each of their ratings mirrors one
+    # pair member — total swing is double an individual opponent's.
     lineup = TwoVsOneLineup(pr(1), pr(2), pr(3), penalty=0.0)
     deltas, _ = twovone_deltas(lineup, 5, 3)
     solo_total = abs(deltas[(3, "attacker")] + deltas[(3, "defender")])
     pair_individual = abs(deltas[(1, "attacker")])
-    # Solo total should be roughly equal to one pair member (same K, ~same diff).
-    assert solo_total == pytest.approx(pair_individual, rel=0.01)
+    assert solo_total == pytest.approx(2 * pair_individual)
 
 
 def test_enumerate_twovone_lineups_count():
